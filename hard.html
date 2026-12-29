@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <title>Document</title>
+</head>
+
+<header class="page-header">
+             <div class="sap wp">
+                <a class="cad" href="index.html">
+                    <p class="txt">home</p>
+                </a>
+            </div>
+</header>
+
+<body>
+    <button id="btn">start animation</button>
+    
+    <div id="score-board">Score: <span id="score">0</span></div>
+    <div id="timer-board">Time: <span id="time">30</span>s</div>
+
+    <div id="cube0" class="cubeb"></div>
+    <div id="cube1" class="cubeb"></div>
+    <div id="cube2" class="cubeb"></div>
+    <div id="cube3" class="cubeb"></div>
+    <div id="line"></div>
+    <script>
+        $(document).ready(function(){
+
+            let start = false;
+            let score = 0;
+            let gameOver = false;
+            let time = 30;
+            let timers = [];
+
+            function go(id, speed){
+
+                if(gameOver) return;
+                if ($(id).is(':animated')) return;
+
+                $(id).stop(true, true).css({
+                    top: '-120px',
+                    opacity:1
+                }).show().animate({
+                    top:'680px',
+                    opacity:'0.5'
+                },800,'linear',function(){
+                    $(this).hide();
+                });
+            }
+
+            $('#btn').click(function(){
+
+                if (start || gameOver) return;
+                start = true;
+
+                let t0 = setInterval(function(){ if (Math.random() > 0.3) go('#cube0'); }, 900);
+                let t1 = setTimeout(function(){timers.push(setInterval(function(){ if (Math.random() > 0.3) go('#cube1'); }, 1300));}, 300);
+                let t2 = setTimeout(function(){timers.push(setInterval(function(){ if (Math.random() > 0.3) go('#cube2'); }, 1500));}, 600);
+                let t3 = setTimeout(function(){timers.push(setInterval(function(){ if (Math.random() > 0.3) go('#cube3'); }, 1700));}, 900);
+
+                timers.push(t0, t1, t2, t3);
+
+                timers.push(setInterval(function(){
+                    time -= 1;
+                    $('#time').text(time);
+                    if (time <= 0) {
+                        gameOver = true;
+                        timers.forEach(function(id){ clearInterval(id); });
+                        $('.cubeb').stop(true, true).hide();
+                    }
+                }, 1000));
+            });
+            $('.cubeb').on('mousedown',function(){
+                $(this).stop(true,true).hide();
+
+                score += 10;
+                $('#score').text(score);
+
+            })
+        });
+    </script>
+</body>
+</html>
